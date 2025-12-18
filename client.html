@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Clone</title>
+    <!-- <link rel="icon" href="favicon.ico"> -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Helvetica Neue, Helvetica, Lucida Grande, Arial, sans-serif;
+            background: #111b21;
+            /* background: linear-gradient(135deg, #1a2028 0%, #111b21 100%); */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .login-screen {
+            background: #202c33;
+            border-radius: 16px;
+            padding: 48px 40px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+        
+        .login-logo {
+            width: 80px;
+            height: 80px;
+            background: #00a884;
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #111b21;
+        }
+        
+        .login-title {
+            font-size: 24px;
+            color: #e9edef;
+            text-align: center;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+        
+        .login-subtitle {
+            font-size: 14px;
+            color: #8696a0;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .login-status {
+            padding: 12px;
+            background: #182229;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            text-align: center;
+            font-size: 13px;
+            color: #8696a0;
+        }
+        
+        .login-status.connected {
+            background: #0b4a3c;
+            color: #00a884;
+        }
+        
+        .login-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #2a3942;
+            border: none;
+            border-radius: 8px;
+            color: #e9edef;
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .login-input::placeholder {
+            color: #8696a0;
+        }
+        
+        .login-input:focus {
+            outline: none;
+            background: #323d45;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #00a884;
+            border: none;
+            border-radius: 8px;
+            color: #111b21;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .login-btn:hover:not(:disabled) {
+            background: #06cf9c;
+        }
+        
+        .login-btn:disabled {
+            background: #2a3942;
+            color: #8696a0;
+            cursor: not-allowed;
+        }
+        
+        #app {
+            background: #222e35;
+            width: 100%;
+            height: 100vh;
+            display: none;
+            flex-direction: column;
+        }
+        
+        #app.show {
+            display: flex;
+        }
+        
+        .top-bar {
+            background: #202c33;
+            padding: 16px 20px;
+            border-bottom: 1px solid #2a3942;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .app-logo {
+            width: 32px;
+            height: 32px;
+            background: #00a884;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #111b21;
+        }
+        
+        .app-title {
+            font-size: 19px;
+            color: #e9edef;
+            font-weight: 400;
+        }
+        
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            background: #2a3942;
+            border-radius: 20px;
+        }
+        
+        .user-avatar-small {
+            width: 28px;
+            height: 28px;
+            background: #00a884;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #111b21;
+            font-weight: 500;
+        }
+        
+        .user-name {
+            color: #e9edef;
+            font-size: 14px;
+        }
+        
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 420px;
+            background: #111b21;
+            border-right: 1px solid #2a3942;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-controls {
+            padding: 16px;
+            background: #202c33;
+            border-bottom: 1px solid #2a3942;
+        }
+        
+        .control-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .control-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .input-control {
+            flex: 1;
+            padding: 10px 12px;
+            background: #2a3942;
+            border: none;
+            border-radius: 8px;
+            color: #e9edef;
+            font-size: 14px;
+        }
+        
+        .input-control::placeholder {
+            color: #8696a0;
+        }
+        
+        .input-control:focus {
+            outline: none;
+            background: #323d45;
+        }
+        
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        
+        .btn-create {
+            background: #00a884;
+            color: #111b21;
+        }
+        
+        .btn-create:hover {
+            background: #06cf9c;
+        }
+        
+        .btn-join {
+            background: #00a884;
+            color: #111b21;
+        }
+        
+        .btn-join:hover {
+            background: #06cf9c;
+        }
+        
+        .btn-refresh {
+            background: #3b4a54;
+            color: #e9edef;
+        }
+        
+        .btn-refresh:hover {
+            background: #4a5862;
+        }
+        
+        .groups-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .section-header {
+            padding: 16px 16px 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #00a884;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .group-item {
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            border-bottom: 1px solid #2a3942;
+        }
+        
+        .group-item:hover {
+            background: #202c33;
+        }
+        
+        .group-item.active {
+            background: #2a3942;
+            border-left-color: #00a884;
+        }
+        
+        .group-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        
+        .group-name {
+            font-size: 16px;
+            color: #e9edef;
+            font-weight: 400;
+        }
+        
+        .admin-badge {
+            padding: 3px 8px;
+            background: #00a884;
+            color: #111b21;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .group-meta {
+            font-size: 13px;
+            color: #8696a0;
+        }
+        
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0b141a;
+        }
+        
+        .chat-header {
+            background: #202c33;
+            padding: 12px 16px;
+            border-bottom: 1px solid #2a3942;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            background: #00a884;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #111b21;
+            font-weight: 500;
+        }
+        
+        .chat-info h2 {
+            font-size: 16px;
+            color: #e9edef;
+            font-weight: 400;
+            margin-bottom: 2px;
+        }
+        
+        .chat-info .members {
+            font-size: 13px;
+            color: #8696a0;
+        }
+        
+        .chat-header-actions {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            background: transparent;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aebac1;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+        
+        .icon-btn:hover {
+            background: #2a3942;
+        }
+        
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 8%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .message {
+            display: flex;
+            gap: 8px;
+            max-width: 60%;
+            animation: fadeIn 0.2s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.sent {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        
+        .msg-avatar {
+            width: 32px;
+            height: 32px;
+            background: #00a884;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #111b21;
+            font-weight: 500;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+        
+        .msg-bubble {
+            background: #202c33;
+            padding: 6px 10px 8px;
+            border-radius: 8px;
+            box-shadow: 0 1px 0.5px rgba(0,0,0,0.13);
+        }
+        
+        .message.sent .msg-bubble {
+            background: #005c4b;
+        }
+        
+        .msg-sender {
+            font-size: 13px;
+            color: #00a884;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .message.sent .msg-sender {
+            color: #25d366;
+        }
+        
+        .msg-text {
+            font-size: 14px;
+            color: #e9edef;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        
+        .msg-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 4px;
+        }
+        
+        .msg-time {
+            font-size: 11px;
+            color: #8696a0;
+        }
+        
+        .system-msg {
+            align-self: center;
+            background: #182229;
+            color: #e9edef;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            max-width: 70%;
+            text-align: center;
+        }
+        
+        .chat-input-area {
+            background: #202c33;
+            padding: 10px 16px;
+            border-top: 1px solid #2a3942;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .input-options {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .private-check {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #8696a0;
+        }
+        
+        .private-check input {
+            accent-color: #00a884;
+            cursor: pointer;
+        }
+        
+        .msg-input {
+            flex: 1;
+            padding: 10px 16px;
+            background: #2a3942;
+            border: none;
+            border-radius: 8px;
+            color: #e9edef;
+            font-size: 15px;
+        }
+        
+        .msg-input::placeholder {
+            color: #8696a0;
+        }
+        
+        .msg-input:focus {
+            outline: none;
+            background: #323d45;
+        }
+        
+        .recipient-input {
+            width: 140px;
+            padding: 10px 12px;
+            background: #2a3942;
+            border: none;
+            border-radius: 8px;
+            color: #e9edef;
+            font-size: 14px;
+        }
+        
+        .recipient-input::placeholder {
+            color: #8696a0;
+        }
+        
+        .send-btn {
+            width: 48px;
+            height: 48px;
+            background: #00a884;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #111b21;
+            transition: all 0.2s;
+        }
+        
+        .send-btn:hover {
+            background: #06cf9c;
+        }
+        
+        .welcome {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            background: #222e35;
+            border-left: 1px solid #2a3942;
+        }
+        
+        .welcome-icon {
+            font-size: 120px;
+            color: #2a3942;
+            margin-bottom: 24px;
+        }
+        
+        .welcome h2 {
+            font-size: 32px;
+            color: #e9edef;
+            font-weight: 300;
+            margin-bottom: 16px;
+        }
+        
+        .welcome p {
+            font-size: 14px;
+            color: #8696a0;
+            text-align: center;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #374045;
+            border-radius: 3px;
+        }
+        
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .toast {
+            background: #323232;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            animation: slideIn 0.3s ease-out forwards;
+            min-width: 250px;
+            max-width: 400px;
+        }
+        
+        .toast.success { border-left: 4px solid #00a884; }
+        .toast.error { border-left: 4px solid #d9534f; }
+        .toast.info { border-left: 4px solid #009688; }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div id="toastContainer" class="toast-container"></div>
+    <div id="loginScreen" class="login-screen">
+        <div class="login-logo">W</div>
+        <h1 class="login-title">WhatsApp Clone</h1>
+        <p class="login-subtitle">Connect to start messaging</p>
+        
+        <div id="connectionStatus" class="login-status">
+            Connecting to server...
+        </div>
+        
+        <input 
+            type="text" 
+            id="userIdInput" 
+            class="login-input"
+            placeholder="Enter your username"
+        />
+        
+        <button id="loginBtn" class="login-btn" disabled>
+            Connect
+        </button>
+    </div>
+
+    <div id="app">
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="app-logo">W</div>
+                <div class="app-title">WhatsApp Clone</div>
+            </div>
+            <div class="user-badge">
+                <div class="user-avatar-small" id="userAvatarTop"></div>
+                <div class="user-name" id="userNameTop"></div>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div class="sidebar">
+                <div class="sidebar-controls">
+                    <div class="control-row">
+                        <input type="text" id="groupIdInput" class="input-control" placeholder="Group name">
+                        <button id="createGroupBtn" class="btn btn-create">Create</button>
+                    </div>
+                    <div class="control-row">
+                        <input type="text" id="joinGroupInput" class="input-control" placeholder="Join group">
+                        <button id="joinGroupBtn" class="btn btn-join">Join</button>
+                        <button id="refreshBtn" class="btn btn-refresh">Refresh</button>
+                    </div>
+                </div>
+
+                <div class="groups-list">
+                    <div class="section-header">My Groups</div>
+                    <div id="myGroupsList"></div>
+                    
+                    <div class="section-header">All Groups</div>
+                    <div id="allGroupsList"></div>
+                </div>
+            </div>
+
+            <div class="chat-area">
+                <div id="welcomeScreen" class="welcome">
+                    <div class="welcome-icon">💬</div>
+                    <h2>Welcome to WhatsApp Clone</h2>
+                    <p>Select a group from the sidebar to start chatting, or create a new group to get started.</p>
+                </div>
+
+                <div id="chatScreen" class="hidden" style="display: flex; flex-direction: column; height: 100%;">
+                    <div class="chat-header">
+                        <div class="chat-header-left">
+                            <div class="chat-avatar" id="chatAvatar"></div>
+                            <div class="chat-info">
+                                <h2 id="chatGroupName"></h2>
+                                <div class="members" id="chatMembers"></div>
+                            </div>
+                        </div>
+                        <div class="chat-header-actions">
+                            <button class="icon-btn" id="viewRequestsBtn" title="View Join Requests" style="display: none;">📋</button>
+                            <button class="icon-btn" id="viewMembersBtn" title="View Members">👥</button>
+                            <button class="icon-btn" id="previousMsgBtn" title="Load Previous Messages">📜</button>
+                            <button class="icon-btn" id="leaveGroupBtn" title="Leave Group">🚪</button>
+                            <button class="icon-btn" id="deleteGroupBtn" title="Delete Group" style="display: none;">🗑️</button>
+                        </div>
+                    </div>
+
+                    <div class="messages" id="messages"></div>
+
+                    <div class="chat-input-area">
+                        <div class="input-row">
+                            <div class="input-options">
+                                <label class="private-check">
+                                    <input type="checkbox" id="privateCheck">
+                                    <span>Private</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="recipientInput" 
+                                    class="recipient-input hidden" 
+                                    placeholder="To: username"
+                                >
+                            </div>
+                            <input 
+                                type="text" 
+                                id="messageInput" 
+                                class="msg-input" 
+                                placeholder="Type a message"
+                            >
+                            <button class="send-btn" id="sendBtn">▶</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Main client-side JavaScript for WhatsApp clone
+        // handles websocket connection and UI updates
+        
+        let ws = null;
+        let currentUser = '';
+        let currentGroup = null;
+        let myGroups = [];  // stores full group objects
+        let myGroupsSet = new Set();  // quick lookup for group IDs
+        let allGroups = [];
+        // let reconnectAttempts = 0;  // might add reconnection logic later
+
+        const loginScreen = document.getElementById('loginScreen');
+        const app = document.getElementById('app');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const userIdInput = document.getElementById('userIdInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const userAvatarTop = document.getElementById('userAvatarTop');
+        const userNameTop = document.getElementById('userNameTop');
+        const groupIdInput = document.getElementById('groupIdInput');
+        const createGroupBtn = document.getElementById('createGroupBtn');
+        const joinGroupInput = document.getElementById('joinGroupInput');
+        const joinGroupBtn = document.getElementById('joinGroupBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const myGroupsList = document.getElementById('myGroupsList');
+        const allGroupsList = document.getElementById('allGroupsList');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const chatScreen = document.getElementById('chatScreen');
+        const chatAvatar = document.getElementById('chatAvatar');
+        const chatGroupName = document.getElementById('chatGroupName');
+        const chatMembers = document.getElementById('chatMembers');
+        const messages = document.getElementById('messages');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const privateCheck = document.getElementById('privateCheck');
+        const recipientInput = document.getElementById('recipientInput');
+        const viewMembersBtn = document.getElementById('viewMembersBtn');
+        const viewRequestsBtn = document.getElementById('viewRequestsBtn');
+        const previousMsgBtn = document.getElementById('previousMsgBtn');
+        const leaveGroupBtn = document.getElementById('leaveGroupBtn');
+        const deleteGroupBtn = document.getElementById('deleteGroupBtn');
+
+
+        // WebSocket URL - change for network access
+        // const WS_URL = 'ws://192.168.1.100:8765';  // example for local network
+        const WS_URL = 'ws://localhost:8765';
+
+        function connectWebSocket() {
+            console.log('Attempting WebSocket connection...');
+            ws = new WebSocket(WS_URL);
+            
+            ws.onopen = () => {
+                connectionStatus.textContent = 'Connected! Enter your username';
+                connectionStatus.classList.add('connected');
+                loginBtn.disabled = false;
+            };
+            
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                handleMessage(data);
+            };
+            
+            ws.onerror = () => {
+                connectionStatus.textContent = 'Connection error. Retrying...';
+                connectionStatus.classList.remove('connected');
+            };
+            
+            ws.onclose = () => {
+                connectionStatus.textContent = 'Disconnected. Reconnecting...';
+                connectionStatus.classList.remove('connected');
+                setTimeout(connectWebSocket, 2000);
+            };
+        }
+
+        //  incoming messages
+        function handleMessage(data) {
+            // main message router for all server messages
+            console.log('Received:', data.type);  // debug log
+            switch(data.type) {
+                case 'registered':
+                    loginScreen.style.display = 'none';
+                    app.classList.add('show');
+                    currentUser = data.userId;
+                    userAvatarTop.textContent = currentUser[0].toUpperCase();
+                    userNameTop.textContent = currentUser;
+                    refreshGroups();
+                    break;
+                    
+                case 'create':
+                    if(data.success) {
+                        showNotification(data.message, 'success');
+                        refreshGroups();
+                        groupIdInput.value = '';
+                        
+                        if (data.group) {
+                            const exists = myGroups.some(g => g.id === data.group.id);
+                            if (!exists) {
+                                myGroups.push(data.group);
+                                myGroupsSet.add(data.group.id);
+                            }
+                            openChat(data.group);
+                        }
+                    } else {
+                        showNotification(data.message, 'error');
+                    }
+                    break;
+                    
+                case 'join':
+                    if(data.success) {
+                        showNotification(data.message, 'success');
+                        refreshGroups();
+                        joinGroupInput.value = '';
+                        
+                        if (data.group) {
+                            const exists = myGroups.some(g => g.id === data.group.id);
+                            if (!exists) {
+                                myGroups.push(data.group);
+                                myGroupsSet.add(data.group.id);
+                            }
+                            openChat(data.group);
+                        }
+                    } else {
+                        showNotification(data.message, 'error');
+                    }
+                    break;
+                    
+                case 'joinRequest':
+                    showNotification(data.message, 'info');
+                    if(currentGroup && currentGroup.id === data.groupId) {
+                        showJoinRequestNotification(data);
+                    }
+                    break;
+                    
+                case 'joinApproved':
+                    showNotification(data.message, 'success');
+                    refreshGroups();
+                    break;
+                    
+                case 'joinRejected':
+                    showNotification(data.message, 'error');
+                    break;
+                    
+                case 'approve':
+                case 'reject':
+                    if(data.success) {
+                        showNotification(data.message, 'success');
+                        updatePendingRequests(data.pendingRequests);
+                    } else {
+                        showNotification(data.message, 'error');
+                    }
+                    break;
+                    
+                case 'leave':
+                    if(data.success) {
+                        showNotification(data.message, 'success');
+                        if(currentGroup && currentGroup.id === data.groupId) {
+                            closeChat();
+                        }
+                        refreshGroups();
+                    }
+                    break;
+                    
+                case 'delete':
+                    if(data.success) {
+                        showNotification(data.message, 'success');
+                        if(currentGroup) {
+                            closeChat();
+                        }
+                        refreshGroups();
+                    } else {
+                        showNotification(data.message, 'error');
+                    }
+                    break;
+                    
+                case 'list':
+                    allGroups = data.groups || [];
+                    renderAllGroups();
+                    break;
+                    
+                case 'myGroups':
+                    const newGroups = data.groups || [];
+                    myGroups = newGroups; 
+                    myGroupsSet = new Set(newGroups.map(g => g.id));
+                    renderMyGroups(newGroups);
+                    
+                    if (currentGroup) {
+                        const updatedGroup = newGroups.find(g => g.id === currentGroup.id);
+                        if (updatedGroup) {
+                            chatMembers.textContent = `${updatedGroup.members.length} members`;
+                            
+                            if (updatedGroup.admin === currentUser) {
+                                const pendingCount = (updatedGroup.pendingRequests || []).length;
+                                if(pendingCount > 0) {
+                                    viewRequestsBtn.textContent = `📋 ${pendingCount}`;
+                                } else {
+                                    viewRequestsBtn.textContent = '📋';
+                                }
+                            }
+                            currentGroup = updatedGroup;
+                        }
+                    }
+                    break;
+                    
+                case 'members':
+                    if(data.success) {
+                        const membersList = data.members.join(', ');
+                        showNotification(`Members: ${membersList}`, 'info');
+                    }
+                    break;
+                    
+                case 'newMessage':
+                    if(currentGroup && currentGroup.id === data.groupId) {
+                        displayMessage(data.messageData);
+                    } else {
+                        showNotification(`New message in ${data.groupId}`, 'info');
+                    }
+                    break;
+                    
+                case 'message':
+                    if(data.success) {
+                        displayMessage(data.messageData);
+                    } else {
+                        showNotification(data.message, 'error');
+                    }
+                    break;
+                    
+                case 'previous':
+                    if(data.success) {
+                        data.messages.forEach(msg => displayMessage(msg, true));
+                        showNotification(data.message, 'success');
+                    } else {
+                        showNotification(data.message, 'error');
+                    }
+                    break;
+                    
+                case 'memberJoined':
+                case 'memberLeft':
+                case 'groupDeleted':
+                    addSystemMessage(data.message);
+                    showNotification(data.message, 'error');
+                    
+                    if(data.type === 'groupDeleted' && currentGroup && currentGroup.id === data.groupId) {
+                        setTimeout(closeChat, 2000);
+                    }
+                    refreshGroups();
+                    break;
+                    
+                case 'groupListUpdate':
+                    refreshGroups();
+                    break;
+
+                case 'error':
+                    showNotification(data.message, 'error');
+                    break;
+            }
+        }
+
+        //  notification part
+        function showNotification(message, type) {
+            console.log(`[${type}] ${message}`);
+            // student-style noop helper (left from manual debugging)
+            function studentNoop() { var _x = 1; return null; }
+            studentNoop();
+            
+            const container = document.getElementById('toastContainer');
+            if (!container) return; 
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s ease-out forwards';
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        // Login
+        loginBtn.onclick = () => {
+            const userId = userIdInput.value.trim();
+            if(userId) {
+                ws.send(JSON.stringify({
+                    type: 'register',
+                    userId: userId
+                }));
+            }
+        };
+
+        userIdInput.onkeypress = (e) => {
+            if(e.key === 'Enter') loginBtn.click();
+        };
+
+        // Create group
+        createGroupBtn.onclick = () => {
+            const groupId = groupIdInput.value.trim();
+            if(groupId) {
+                ws.send(JSON.stringify({
+                    type: 'create',
+                    groupId: groupId
+                }));
+            }
+        };
+
+        // Join group
+        joinGroupBtn.onclick = () => {
+            const groupId = joinGroupInput.value.trim();
+            if(groupId) {
+                ws.send(JSON.stringify({
+                    type: 'join',
+                    groupId: groupId
+                }));
+            }
+        };
+
+        // Refresh groups
+        refreshBtn.onclick = refreshGroups;
+
+        function refreshGroups() {
+            ws.send(JSON.stringify({ type: 'list' }));
+            ws.send(JSON.stringify({ type: 'myGroups' }));
+        }
+
+        // Render groups
+        function renderMyGroups(groups) {
+            myGroupsList.innerHTML = '';
+            if(groups.length === 0) {
+                myGroupsList.innerHTML = '<div style="padding: 20px; text-align: center; color: #8696a0; font-size: 13px;">No groups yet</div>';
+                return;
+            }
+            
+            groups.forEach(group => {
+                const isAdmin = group.admin === currentUser;
+                const item = document.createElement('div');
+                item.className = 'group-item';
+                if(currentGroup && currentGroup.id === group.id) {
+                    item.classList.add('active');
+                }
+                
+                item.innerHTML = `
+                    <div class="group-top">
+                        <div class="group-name">${group.id}</div>
+                        ${isAdmin ? '<span class="admin-badge">Admin</span>' : ''}
+                    </div>
+                    <div class="group-meta">${group.members.length} members</div>
+                `;
+                
+                item.onclick = () => openChat(group);
+                myGroupsList.appendChild(item);
+            });
+        }
+
+        function renderAllGroups() {
+            allGroupsList.innerHTML = '';
+            const otherGroups = allGroups.filter(gid => !myGroupsSet.has(gid));
+            
+            if(otherGroups.length === 0) {
+                allGroupsList.innerHTML = '<div style="padding: 20px; text-align: center; color: #8696a0; font-size: 13px;">No other groups</div>';
+                return;
+            }
+            
+            otherGroups.forEach(groupId => {
+                const item = document.createElement('div');
+                item.className = 'group-item';
+                item.innerHTML = `
+                    <div class="group-name">${groupId}</div>
+                    <div class="group-meta">Click to join</div>
+                `;
+                item.onclick = () => {
+                    joinGroupInput.value = groupId;
+                    joinGroupBtn.click();
+                };
+                allGroupsList.appendChild(item);
+            });
+        }
+
+        // Open chat
+        function openChat(group) {
+            // switches view from welcome screen to chat interface
+            console.log('Opening chat for group:', group.id);
+            currentGroup = group;
+            welcomeScreen.style.display = 'none';
+            chatScreen.classList.remove('hidden');
+            
+            // tried using emoji for avatar but text works better
+            // chatAvatar.textContent = '👤';
+            chatAvatar.textContent = group.id[0].toUpperCase();
+            chatGroupName.textContent = group.id;
+            chatMembers.textContent = `${group.members.length} members`;
+            
+            const isAdmin = group.admin === currentUser;
+            deleteGroupBtn.style.display = isAdmin ? 'flex' : 'none';
+            viewRequestsBtn.style.display = isAdmin ? 'flex' : 'none';
+            
+            // Update requests button badge
+            const pendingCount = (group.pendingRequests || []).length;
+            if(isAdmin && pendingCount > 0) {
+                viewRequestsBtn.textContent = `📋 ${pendingCount}`;
+            } else {
+                viewRequestsBtn.textContent = '📋';
+            }
+            
+            messages.innerHTML = '';
+            
+            // Update active state
+            document.querySelectorAll('.group-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        // Close chat
+        function closeChat() {
+            currentGroup = null;
+            chatScreen.classList.add('hidden');
+            welcomeScreen.style.display = 'flex';
+        }
+
+        // Send message
+        sendBtn.onclick = sendMessage;
+        messageInput.onkeypress = (e) => {
+            if(e.key === 'Enter') sendMessage();
+        };
+
+        function sendMessage() {
+            // sends message to server via websocket
+            const message = messageInput.value.trim();
+            if(!message || !currentGroup) return;
+            
+            // check for private message checkbox
+            const isPrivate = privateCheck.checked;
+            const recipient = isPrivate ? recipientInput.value.trim() : null;
+            
+            // thought about adding emoji picker here
+            // if(message.includes(':)')) message = message.replace(':)', '😊');
+            
+            ws.send(JSON.stringify({
+                type: 'message',
+                groupId: currentGroup.id,
+                message: message,
+                recipientId: recipient
+            }));
+            
+            messageInput.value = '';
+        }
+
+        // Display message
+        function displayMessage(msgData, prepend = false) {
+            const isSent = msgData.senderId === currentUser;
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${isSent ? 'sent' : ''}`;
+            // msgDiv.setAttribute('data-msg-id', msgData.messageId);  
+            
+            const time = new Date(msgData.timestamp * 1000).toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            msgDiv.innerHTML = `
+                <div class="msg-avatar">${msgData.senderId[0].toUpperCase()}</div>
+                <div class="msg-bubble">
+                    <div class="msg-sender">${msgData.senderId}</div>
+                    <div class="msg-text">${msgData.message}</div>
+                    <div class="msg-footer">
+                        <span class="msg-time">${time}</span>
+                    </div>
+                </div>
+            `;
+            
+            if(prepend) {
+                messages.insertBefore(msgDiv, messages.firstChild);
+            } else {
+                messages.appendChild(msgDiv);
+                messages.scrollTop = messages.scrollHeight;
+            }
+        }
+
+        // Add system message
+        function addSystemMessage(text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'system-msg';
+            msgDiv.textContent = text;
+            messages.appendChild(msgDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        // Private message toggle
+        privateCheck.onchange = () => {
+            if(privateCheck.checked) {
+                recipientInput.classList.remove('hidden');
+            } else {
+                recipientInput.classList.add('hidden');
+                recipientInput.value = '';
+            }
+        };
+
+        // View members
+        viewMembersBtn.onclick = () => {
+            if(currentGroup) {
+                ws.send(JSON.stringify({
+                    type: 'members',
+                    groupId: currentGroup.id
+                }));
+            }
+        };
+
+        // Load previous messages
+        previousMsgBtn.onclick = () => {
+            if(currentGroup) {
+                ws.send(JSON.stringify({
+                    type: 'previous',
+                    groupId: currentGroup.id
+                }));
+            }
+        };
+
+        // Leave group
+        leaveGroupBtn.onclick = () => {
+            if(currentGroup) {
+                if(confirm(`Leave ${currentGroup.id}?`)) {
+                    ws.send(JSON.stringify({
+                        type: 'leave',
+                        groupId: currentGroup.id
+                    }));
+                }
+            }
+        };
+
+        // Delete group
+        deleteGroupBtn.onclick = () => {
+            if(currentGroup) {
+                if(confirm(`Delete ${currentGroup.id}? This cannot be undone.`)) {
+                    ws.send(JSON.stringify({
+                        type: 'delete',
+                        groupId: currentGroup.id
+                    }));
+                }
+            }
+        };
+
+        //  join requests
+        viewRequestsBtn.onclick = () => {
+            if(currentGroup) {
+                const requests = currentGroup.pendingRequests || [];
+                if(requests.length === 0) {
+                    alert('No pending join requests');
+                    return;
+                }
+                
+                let message = `Pending join requests for "${currentGroup.id}":\n\n`;
+                requests.forEach((userId, index) => {
+                    message += `${index + 1}. ${userId}\n`;
+                });
+                message += '\nClick on a username to approve/reject';
+                
+                showJoinRequestsDialog(currentGroup.id, requests);
+            }
+        };
+
+        function showJoinRequestsDialog(groupId, requests) {
+            const dialog = document.createElement('div');
+            dialog.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: #202c33;
+                padding: 24px;
+                border-radius: 12px;
+                box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+                z-index: 1000;
+                min-width: 300px;
+            `;
+            
+            dialog.innerHTML = `
+                <div style="color: #e9edef; margin-bottom: 16px; font-size: 18px; font-weight: 500;">
+                    Join Requests
+                </div>
+                <div id="requestsList"></div>
+                <button id="closeDialog" style="
+                    width: 100%;
+                    padding: 10px;
+                    background: #3b4a54;
+                    color: #e9edef;
+                    border: none;
+                    border-radius: 8px;
+                    cursor: pointer;
+                    margin-top: 16px;
+                ">Close</button>
+            `;
+            
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.7);
+                z-index: 999;
+            `;
+            
+            document.body.appendChild(overlay);
+            document.body.appendChild(dialog);
+            
+            const requestsList = dialog.querySelector('#requestsList');
+            requests.forEach(userId => {
+                const item = document.createElement('div');
+                item.style.cssText = `
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 12px;
+                    background: #2a3942;
+                    border-radius: 8px;
+                    margin-bottom: 8px;
+                `;
+                
+                item.innerHTML = `
+                    <span style="color: #e9edef;">${userId}</span>
+                    <div>
+                        <button class="approve-btn" data-user="${userId}" style="
+                            padding: 6px 12px;
+                            background: #00a884;
+                            color: #111b21;
+                            border: none;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            margin-right: 8px;
+                            font-weight: 500;
+                        ">Approve</button>
+                        <button class="reject-btn" data-user="${userId}" style="
+                            padding: 6px 12px;
+                            background: #d9534f;
+                            color: white;
+                            border: none;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            font-weight: 500;
+                        ">Reject</button>
+                    </div>
+                `;
+                
+                requestsList.appendChild(item);
+            });
+            
+            dialog.querySelectorAll('.approve-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const userId = btn.dataset.user;
+                    ws.send(JSON.stringify({
+                        type: 'approve',
+                        groupId: groupId,
+                        userId: userId
+                    }));
+                    btn.parentElement.parentElement.remove();
+                };
+            });
+            
+            dialog.querySelectorAll('.reject-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const userId = btn.dataset.user;
+                    ws.send(JSON.stringify({
+                        type: 'reject',
+                        groupId: groupId,
+                        userId: userId
+                    }));
+                    btn.parentElement.parentElement.remove();
+                };
+            });
+            
+            dialog.querySelector('#closeDialog').onclick = () => {
+                overlay.remove();
+                dialog.remove();
+            };
+            
+            overlay.onclick = () => {
+                overlay.remove();
+                dialog.remove();
+            };
+        }
+
+        function showJoinRequestNotification(data) {
+            if(currentGroup && currentGroup.admin === currentUser) {
+                updatePendingRequests(data.pendingRequests);
+            }
+        }
+
+        function updatePendingRequests(requests) {
+            if(currentGroup && requests) {
+                currentGroup.pendingRequests = requests;
+                if(requests.length > 0 && viewRequestsBtn.style.display !== 'none') {
+                    viewRequestsBtn.textContent = `📋 ${requests.length}`;
+                }
+            }
+        }
+
+        connectWebSocket();
+    </script>
+</body>
+</html>
